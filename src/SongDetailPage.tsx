@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, Music2, PlayCircle, UserRound } from "lucide-react";
 import axios from "axios";
 
-const BASE_URL = "http://127.0.0.1:8000";
+import { BASE_URL } from "./api/config";
 
 type SongInfo = {
   id: string | number;

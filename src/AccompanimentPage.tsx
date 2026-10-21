@@ -4,7 +4,7 @@ import { PitchDetector } from "pitchy";
 import axios from "axios";
 import { clampNotice, clampToAccompanimentRange, type TransposeResult } from "./SongDetailPage.tsx";
 
-const BASE_URL = "http://127.0.0.1:8000";
+import { BASE_URL } from "./api/config";
 
 type Props = {
   onBack: () => void;

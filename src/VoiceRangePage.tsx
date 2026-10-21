@@ -4,7 +4,7 @@ import axios from "axios";
 import { getSongCatalog } from "./api/songApi";
 import { clampToAccompanimentRange } from "./SongDetailPage.tsx";
 
-const BASE_URL = "http://127.0.0.1:8000";
+import { BASE_URL } from "./api/config";
 
 function midiToNote(midi: number): string {
   const names = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
