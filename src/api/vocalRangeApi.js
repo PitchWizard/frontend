@@ -1,7 +1,7 @@
 // frontend/src/api/vocalRangeApi.js
 import axios from "axios";
 
-const BASE_URL = "http://127.0.0.1:8000"; // FastAPI 주소
+import { BASE_URL } from "./config";
 
 export default async function saveVocalRange(payload) {
   // payload 예:
