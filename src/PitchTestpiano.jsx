@@ -188,6 +188,7 @@ export default function PitchTestPiano({ userId, onTestComplete }) {
   const [retriedNotes, setRetriedNotes] = useState([]);
   const [retryingNote, setRetryingNote] = useState(null);
   const [falsettoStart, setFalsettoStart] = useState(null); // null: 미선택, "none": 가성 안 씀, 음 이름: 가성 시작 음
+  const [saveState, setSaveState] = useState(null); // null: 저장 안 함, "saving", "saved", "error"
 
   useEffect(() => () => stopAll(), []);
   useEffect(() => drawCanvas(), [pitchHistory, currentNote]);
@@ -310,6 +311,7 @@ export default function PitchTestPiano({ userId, onTestComplete }) {
     setRetriedNotes([]);
     setFalsettoStart(null);
     setRetryingNote(null);
+    setSaveState(null);
     await initAudio();
     startRecording();
 
@@ -391,8 +393,10 @@ export default function PitchTestPiano({ userId, onTestComplete }) {
       avg_rms: null,
       ...chestOf(tessitura, falsetto),
     };
+    setSaveState("saving");
     try {
       await saveVocalRange(payload);
+      setSaveState("saved");
       onTestComplete?.({
         midi_min, midi_median, midi_max,
         low_note: tessitura.low, high_note: tessitura.high,
@@ -400,6 +404,7 @@ export default function PitchTestPiano({ userId, onTestComplete }) {
       });
     } catch (e) {
       console.error("음역대 저장 실패:", e);
+      setSaveState("error");
     }
   }
 
@@ -592,6 +597,25 @@ export default function PitchTestPiano({ userId, onTestComplete }) {
                   (평균 강도 {(tessitura.avgStrong * 100).toFixed(1)}%)
                 </span>
               </div>
+              {saveState === "error" && (
+                <p className="mt-3 text-sm text-rose-300 leading-relaxed">
+                  ⚠ 측정 결과를 서버에 저장하지 못했습니다. 백엔드 서버가 실행 중인지 확인한 뒤
+                  다시 측정하거나 가성 구분을 다시 선택해 주세요.
+                </p>
+              )}
+            </div>
+          )}
+
+          {/* 테시투라를 못 만든 경우: 저장 요청이 나가지 않으므로 이유를 알려 줌 */}
+          {!tessitura && status === "done" && results.length > 0 && (
+            <div className="rounded-2xl border border-rose-400/30 bg-rose-500/10 backdrop-blur-xl p-6 text-white">
+              <div className="text-lg font-semibold">⚠ 음역대를 계산하지 못해 저장하지 않았습니다</div>
+              <p className="mt-2 text-sm text-white/80 leading-relaxed">
+                Strong OK 음이 <strong className="text-white">이어서 3개 이상</strong> 나와야 음역대로 저장됩니다.
+                사이에 Strong OK가 아닌 음이 1개까지는 괜찮지만, 2개 이상 연달아 끊기면 다른 구간으로 봅니다.
+                <br />
+                아래 재도전으로 끊긴 음을 다시 부르거나, 처음부터 다시 측정해 주세요.
+              </p>
             </div>
           )}
 
@@ -629,7 +653,15 @@ export default function PitchTestPiano({ userId, onTestComplete }) {
                 </div>
                 <p className="mt-3 text-xs text-white/60">
                   {chest_high_note
-                    ? `진성 최고음 ${chest_high_note}${userId ? "(으)로 저장했습니다." : " (로그인하면 저장됩니다)"}`
+                    ? `진성 최고음 ${chest_high_note}${
+                        !userId
+                          ? " (로그인하면 저장됩니다)"
+                          : saveState === "saved"
+                          ? "(으)로 저장했습니다."
+                          : saveState === "error"
+                          ? " — 서버에 저장하지 못했습니다."
+                          : " 저장 중…"
+                      }`
                     : "선택하지 않으면 가성을 포함한 최고음으로 곡을 추천합니다."}
                 </p>
               </div>
